@@ -4,6 +4,13 @@ import { Message } from "@/components/message";
 import { BackLink } from "@/components/page-shell";
 import { ToolPage } from "@/components/tool-page";
 import { getTool } from "@/lib/tools";
+import {
+  parseDecade,
+  parsePages,
+  parsePeriodSort,
+  parseYear,
+  periodUrl,
+} from "../../period";
 import { parseSort, resultsUrl } from "../../sort";
 import { getMovie, parseId } from "../../tmdb";
 import { TmdbCredit } from "../../tmdb-credit";
@@ -52,7 +59,17 @@ export default function MoviePage({ params, searchParams }: Props) {
 }
 
 async function BackToSearch({ searchParams }: Pick<Props, "searchParams">) {
-  const { actor, sort } = await searchParams;
+  const { actor, year, decade, sort, pages } = await searchParams;
+  const period = parseYear(year) ?? parseDecade(decade);
+  if (period) {
+    return (
+      <BackLink
+        href={periodUrl(period, parsePeriodSort(sort), parsePages(pages))}
+      >
+        Back to results
+      </BackLink>
+    );
+  }
   const actorId = parseId(actor);
   return actorId ? (
     <BackLink href={resultsUrl(actorId, parseSort(sort))}>

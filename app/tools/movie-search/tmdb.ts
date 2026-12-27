@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import { minVotes, type Period, type PeriodSort } from "./period";
 
 export type Movie = {
   id: number;
@@ -102,6 +103,18 @@ export async function getPopularActors() {
   return [...actors.values()];
 }
 
+function toMovie(credit: Credit, role: string): Movie {
+  return {
+    id: credit.id,
+    title: credit.title,
+    releaseDate: credit.release_date || null,
+    posterPath: credit.poster_path,
+    role,
+    rating: credit.vote_count ? (credit.vote_average ?? null) : null,
+    votes: credit.vote_count ?? 0,
+  };
+}
+
 /** Matches "Self", "Himself - Host", "Self (archive footage)" and so on. */
 const AS_THEMSELVES = /^(as )?(self|himself|herself|themself|themselves)\b/i;
 
@@ -133,18 +146,49 @@ export async function getActor(
       known.role = [known.role, role].filter(Boolean).join(" / ");
       continue;
     }
-    movies.set(credit.id, {
-      id: credit.id,
-      title: credit.title,
-      releaseDate: credit.release_date || null,
-      posterPath: credit.poster_path,
-      role,
-      rating: credit.vote_count ? (credit.vote_average ?? null) : null,
-      votes: credit.vote_count ?? 0,
-    });
+    movies.set(credit.id, toMovie(credit, role));
   }
 
   return { name: person.name, movies: [...movies.values()] };
+}
+
+function periodOrder(period: Period, sort: PeriodSort) {
+  if (sort === "popular") {
+    // TMDB's popularity order shifts between pages, which repeats some movies
+    // and skips others. Votes hold still, but future movies don't have any.
+    return period.start > new Date().getUTCFullYear()
+      ? "sort_by=popularity.desc"
+      : "sort_by=vote_count.desc";
+  }
+  const direction = sort === "highest" ? "desc" : "asc";
+  return `sort_by=vote_average.${direction}&vote_count.gte=${minVotes(period)}`;
+}
+
+/** One page of movies first released in a year or decade. Remembered for a day. */
+export async function getMoviesFrom(
+  period: Period,
+  sort: PeriodSort,
+  page: number,
+): Promise<{ movies: Movie[]; total: number; totalPages: number }> {
+  "use cache: remote";
+  cacheLife("days");
+
+  const { kind, start } = period;
+  const end = kind === "decade" ? start + 9 : start;
+  const found = await tmdb<{
+    results: Credit[];
+    total_results: number;
+    total_pages: number;
+  }>(
+    `/discover/movie?include_adult=false&primary_release_date.gte=${start}-01-01&primary_release_date.lte=${end}-12-31&${periodOrder(period, sort)}&page=${page}`,
+  );
+  return {
+    movies: (found?.results ?? [])
+      .filter((movie) => !movie.adult)
+      .map((movie) => toMovie(movie, "")),
+    total: found?.total_results ?? 0,
+    totalPages: found?.total_pages ?? 0,
+  };
 }
 
 type Provider = { provider_id: number; provider_name: string; logo_path: string };

@@ -7,6 +7,7 @@ import { ActorSearch } from "./actor-search";
 import { MovieList } from "./movie-list";
 import { PopularActors } from "./popular-actors";
 import { RandomActor } from "./random-actor";
+import { SearchBy } from "./search-by";
 import { parseSort } from "./sort";
 import { parseId } from "./tmdb";
 import { TmdbCredit } from "./tmdb-credit";
@@ -21,6 +22,7 @@ export default function Page({ searchParams }: Props) {
   return (
     <ToolPage tool={tool}>
       <div className="flex-1">
+        <SearchBy current="actor" />
         <ActorSearch />
         <RandomActor />
         <div className="mt-10">
