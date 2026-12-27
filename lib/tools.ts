@@ -13,7 +13,14 @@ export type Tool = {
 };
 
 /** Every tool on the site, in the order the homepage shows them. */
-export const tools: Tool[] = [];
+export const tools: Tool[] = [
+  {
+    slug: "movie-search",
+    name: "Movie Search",
+    description: "See every movie an actor is in.",
+    icon: "M4 5h16v14H4z M8 5v14 M16 5v14 M4 9.5h4 M4 14.5h4 M16 9.5h4 M16 14.5h4",
+  },
+];
 
 /** Finds a tool for its page. Stops the build if it isn't in the list above. */
 export function getTool(slug: string): Tool {

@@ -37,6 +37,7 @@ Follow [docs/adding-a-tool.md](docs/adding-a-tool.md).
 | Name | What it does |
 | --- | --- |
 | `FAMILY_PASSCODE` | Opens the locked tools. At least 12 characters. Changing it signs everyone out. |
+| `TMDB_ACCESS_TOKEN` | Lets Movie Search look up movies. It is the "API Read Access Token" in your TMDB API settings. |
 
 Set the same names in Vercel under the project's environment variables. Vercel uses a new value from the next deployment.
 

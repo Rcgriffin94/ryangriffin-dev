@@ -5,24 +5,33 @@ import { PasscodeForm } from "@/components/passcode-form";
 import { isUnlocked } from "@/lib/passcode";
 import type { Tool } from "@/lib/tools";
 
-type ToolPageProps = { tool: Tool; children: ReactNode };
+type ToolPageProps = {
+  tool: Tool;
+  /** Replaces the "All tools" link, for pages inside a tool. */
+  back?: ReactNode;
+  /** Leaves out the tool's name, for pages that have their own <h1>. */
+  hideTitle?: boolean;
+  children: ReactNode;
+};
 
 /**
  * The frame every tool sits in. Put the tool itself inside. If the tool is
  * locked, nothing inside is sent until the visitor enters the passcode.
  */
-export function ToolPage({ tool, children }: ToolPageProps) {
+export function ToolPage({ tool, back, hideTitle, children }: ToolPageProps) {
   const content = (
     <>
-      <h1 className="mt-2 mb-6 font-heading text-4xl/[1.15] font-semibold text-balance">
-        {tool.name}
-      </h1>
+      {!hideTitle && (
+        <h1 className="mt-2 mb-6 font-heading text-4xl/[1.15] font-semibold text-balance">
+          {tool.name}
+        </h1>
+      )}
       {children}
     </>
   );
 
   return (
-    <PageShell>
+    <PageShell back={back}>
       {tool.locked ? (
         <Suspense
           fallback={
