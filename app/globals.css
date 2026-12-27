@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"] *));
+
+/* The Trailhead colors. Change a color here and every page follows. */
+:root {
+  color-scheme: light;
+  --bg: #f4f7f1;
+  --surface: #ffffff;
+  --text: #1c2419;
+  --muted: #4e5a48;
+  --line: #d3dccb;
+  --control: #71806a;
+  --primary: #2f5d2b;
+  --primary-hover: #1e3f1c;
+  --on-primary: #ffffff;
+  --leaf: #e3eeda;
+  --panel: #1e3520;
+  --on-panel: #f4f7f1;
+  --blaze: #b5d187;
+  --bark: #6b4426;
+  --bark-soft: #efe5da;
+  --error: #9b2c1f;
+  --error-soft: #fae8e4;
+}
+
+/* components/theme-script.tsx sets data-theme on every page. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121a12;
+  --surface: #1c271b;
+  --text: #eef3e8;
+  --muted: #b4c0ab;
+  --line: #36442f;
+  --control: #82927a;
+  --primary: #a8cb7e;
+  --primary-hover: #c3dfa0;
+  --on-primary: #14200f;
+  --leaf: #26381f;
+  --panel: #1a2d1b;
+  --on-panel: #eef3e8;
+  --bark: #e2bf9a;
+  --bark-soft: #3a2c1f;
+  --error: #f4a99c;
+  --error-soft: #401f1a;
+}
+
+/* Makes classes such as bg-surface, text-muted and border-line. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-leaf: var(--leaf);
+  --color-panel: var(--panel);
+  --color-on-panel: var(--on-panel);
+  --color-blaze: var(--blaze);
+  --color-bark: var(--bark);
+  --color-bark-soft: var(--bark-soft);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --font-sans: var(--font-atkinson), Verdana, sans-serif;
+  --font-heading: var(--font-national-park), Verdana, sans-serif;
+}
+
+/* sm: two columns of tools. md: roomier header and margins. lg: three columns. */
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 45rem;
+  --breakpoint-md: 55rem;
+  --breakpoint-lg: 70rem;
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-atkinson), Verdana, sans-serif;
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+
+  /* One focus ring everywhere */
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
+  .on-green :focus-visible {
+    outline-color: var(--on-panel);
+  }
+}
+
+/* Side margins shared by every page */
+@utility gutter {
+  padding-inline: 1.25rem;
+  @variant md {
+    padding-inline: 3rem;
+  }
+}
