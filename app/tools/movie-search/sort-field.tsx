@@ -3,9 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 import { SelectField } from "@/components/field";
-import { parseSort, resultsUrl, sorts, type Sort } from "./sort";
 
-export function SortField({ actorId, sort }: { actorId: number; sort: Sort }) {
+export type SortChoice = { value: string; label: string; url: string };
+
+/** The "Sort by" dropdown. Each choice has its own address. */
+export function SortField({
+  sort,
+  choices,
+}: {
+  sort: string;
+  choices: SortChoice[];
+}) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   // Shows the new choice right away, while the list catches up.
@@ -16,14 +24,15 @@ export function SortField({ actorId, sort }: { actorId: number; sort: Sort }) {
       label="Sort by"
       value={shown}
       onChange={(event) => {
-        const next = parseSort(event.target.value);
+        const next = choices.find(({ value }) => value === event.target.value);
+        if (!next) return;
         startTransition(() => {
-          setShown(next);
-          router.replace(resultsUrl(actorId, next), { scroll: false });
+          setShown(next.value);
+          router.replace(next.url, { scroll: false });
         });
       }}
     >
-      {Object.entries(sorts).map(([value, label]) => (
+      {choices.map(({ value, label }) => (
         <option key={value} value={value}>
           {label}
         </option>

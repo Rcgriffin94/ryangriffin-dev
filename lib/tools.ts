@@ -17,7 +17,7 @@ export const tools: Tool[] = [
   {
     slug: "movie-search",
     name: "Movie Search",
-    description: "See every movie an actor is in.",
+    description: "Find movies by actor, year or decade.",
     icon: "M4 5h16v14H4z M8 5v14 M16 5v14 M4 9.5h4 M4 14.5h4 M16 9.5h4 M16 14.5h4",
   },
 ];

@@ -1,11 +1,9 @@
-import { io } from "next/cache";
-import Link from "next/link";
 import { Message } from "@/components/message";
-import { Poster } from "./poster";
-import { FEW_VOTES, sortMovies, sorts, type Sort } from "./sort";
+import { MovieGrid } from "./movie-grid";
+import { MoviesFailed } from "./movies-failed";
+import { FEW_VOTES, resultsUrl, sortMovies, sorts, type Sort } from "./sort";
 import { SortField } from "./sort-field";
-import { getActor, type Movie } from "./tmdb";
-import { TryAgain } from "./try-again";
+import { getActor } from "./tmdb";
 
 export async function MovieList({
   actorId,
@@ -19,14 +17,7 @@ export async function MovieList({
     actor = await getActor(actorId);
   } catch (error) {
     console.error("Movie Search couldn't reach TMDB.", error);
-    return (
-      <div className="flex max-w-110 flex-col items-start gap-4">
-        <Message kind="error" title="The movies didn’t load">
-          Wait a moment, then try again.
-        </Message>
-        <TryAgain />
-      </div>
-    );
+    return <MoviesFailed />;
   }
   if (!actor) {
     return (
@@ -40,8 +31,6 @@ export async function MovieList({
   const movies = sortMovies(actor.movies, sort);
   const byRating = sort === "highest" || sort === "lowest";
   const someFewVotes = movies.some((movie) => movie.votes < FEW_VOTES);
-  await io(); // Reads the date on each visit, not once when the site is built.
-  const today = new Date().toISOString().slice(0, 10);
   const count = movies.length === 1 ? "1 movie" : `${movies.length} movies`;
 
   return (
@@ -56,7 +45,14 @@ export async function MovieList({
       </p>
       {movies.length > 1 && (
         <div className="mt-4 max-w-60">
-          <SortField actorId={actorId} sort={sort} />
+          <SortField
+            sort={sort}
+            choices={Object.entries(sorts).map(([value, label]) => ({
+              value,
+              label,
+              url: resultsUrl(actorId, value as Sort),
+            }))}
+          />
         </div>
       )}
       {byRating && someFewVotes && (
@@ -64,55 +60,7 @@ export async function MovieList({
           Movies with fewer than {FEW_VOTES} votes are at the end.
         </p>
       )}
-      <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
-        {movies.map((movie) => (
-          <MovieItem
-            key={movie.id}
-            movie={movie}
-            actorId={actorId}
-            sort={sort}
-            today={today}
-          />
-        ))}
-      </ul>
+      <MovieGrid movies={movies} from={`actor=${actorId}&sort=${sort}`} />
     </section>
-  );
-}
-
-function MovieItem({
-  movie,
-  actorId,
-  sort,
-  today,
-}: {
-  movie: Movie;
-  actorId: number;
-  sort: Sort;
-  today: string;
-}) {
-  const { id, title, releaseDate, posterPath, role, rating } = movie;
-  const upcoming = releaseDate !== null && releaseDate > today;
-
-  return (
-    <li className="min-w-0">
-      <Link
-        // The actor and sort let the movie page link back to this list.
-        href={`/tools/movie-search/movie/${id}?actor=${actorId}&sort=${sort}`}
-        className="group flex flex-col gap-1 rounded-lg text-base/[1.4] wrap-anywhere"
-      >
-        <span className="mb-1 rounded-lg outline-primary group-hover:outline-3">
-          <Poster path={posterPath} />
-        </span>
-        <h3 className="font-heading text-lg/tight font-semibold group-hover:text-primary group-hover:underline">
-          {title}
-        </h3>
-        <p className="text-muted">
-          {releaseDate?.slice(0, 4) ?? "No date yet"}
-          {rating !== null && ` · Rated ${rating.toFixed(1)}`}
-        </p>
-        {upcoming && <p className="font-semibold text-bark">Upcoming</p>}
-        {role && <p className="text-muted">as {role}</p>}
-      </Link>
-    </li>
   );
 }
